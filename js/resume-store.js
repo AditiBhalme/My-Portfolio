@@ -132,6 +132,18 @@
         repoUrl: 'https://github.com/AditiBhalme/GenERP',
         liveUrl: 'https://aditibhalme.github.io/GenERP/',
         imageUrl: 'assets/projects/erpgen-ai.jpg'
+      },
+      {
+        title: 'My-Portfolio',
+        category: 'mern ai',
+        categoryLabel: 'Portfolio · AI',
+        description:
+          'Interactive developer portfolio and live resume builder featuring real-time section editing, AI-assisted workflows, dynamic project category filtering, and one-click Resume/CV PDF export.',
+        impact:
+          'Built with a Live Resume Editor, localStorage persistence, responsive UI, and printable PDF CV generation.',
+        tags: ['HTML5', 'CSS3', 'JavaScript', 'AI', 'PDF Export'],
+        repoUrl: 'https://github.com/AditiBhalme/My-Portfolio',
+        liveUrl: 'https://aditibhalme.github.io/My-Portfolio/'
       }
     ],
     certifications: [

@@ -912,6 +912,7 @@
       { value: 'mern', label: 'MERN Stack' },
       { value: 'enterprise', label: 'Enterprise' },
       { value: 'ai', label: 'AI & Analytics' },
+      { value: 'mern ai', label: 'MERN Stack · AI' },
       { value: 'mern enterprise', label: 'Enterprise · MERN' },
       { value: 'enterprise ai', label: 'AI & Analytics · ERP' }
     ];
