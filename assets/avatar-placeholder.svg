@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440" fill="none" role="img" aria-label="IT Professional Profile Placeholder">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="400" y2="440" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="80" y1="60" x2="320" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#0D9488"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#334155" stroke-width="0.6" stroke-opacity="0.45"/>
+    </pattern>
+  </defs>
+  <rect width="400" height="440" rx="20" fill="url(#bgGrad)"/>
+  <rect width="400" height="440" rx="20" fill="url(#grid)"/>
+  <circle cx="200" cy="170" r="108" fill="url(#accentGrad)" fill-opacity="0.12" stroke="url(#accentGrad)" stroke-width="1.5" stroke-opacity="0.5"/>
+  <!-- Minimal executive silhouette -->
+  <circle cx="200" cy="148" r="46" fill="#CBD5E1" fill-opacity="0.9"/>
+  <path d="M116 286c0-44 37.6-76 84-76s84 32 84 76v18c0 8.8-7.2 16-16 16H132c-8.8 0-16-7.2-16-16v-18z" fill="#94A3B8" fill-opacity="0.85"/>
+  <path d="M174 214l26 30 26-30" stroke="#0F172A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Corner technical brackets -->
+  <path d="M24 44V24h20M356 24h20v20M24 396v20h20M356 416h20v-20" stroke="#06B6D4" stroke-width="2" stroke-opacity="0.6" stroke-linecap="round"/>
+  <rect x="82" y="348" width="236" height="34" rx="17" fill="#0F172A" fill-opacity="0.85" stroke="#334155"/>
+  <text x="200" y="369" text-anchor="middle" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" letter-spacing="0.06em">REPLACE WITH YOUR PHOTO</text>
+</svg>
