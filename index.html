@@ -688,9 +688,19 @@
               <code>AditiBhalme/My-Portfolio</code> so everyone visiting your link sees them.
               Your token stays saved only in this browser.
             </p>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="ghRepoInput" class="form-label">GitHub Repository (owner/repo)</label>
+                <input type="text" id="ghRepoInput" class="form-control" value="AditiBhalme/My-Portfolio" placeholder="AditiBhalme/My-Portfolio" />
+              </div>
+              <div class="form-group">
+                <label for="ghBranchInput" class="form-label">Branch</label>
+                <input type="text" id="ghBranchInput" class="form-control" value="main" placeholder="main" />
+              </div>
+            </div>
             <div class="form-group">
-              <label for="ghTokenInput" class="form-label">GitHub Personal Access Token (PAT)</label>
-              <input type="password" id="ghTokenInput" class="form-control" placeholder="ghp_... or github_pat_... (Contents: Read &amp; Write)" autocomplete="off" />
+              <label for="ghTokenInput" class="form-label">GitHub Personal Access Token (logged in as AditiBhalme)</label>
+              <input type="password" id="ghTokenInput" class="form-control" placeholder="ghp_... (Classic with repo scope) or github_pat_..." autocomplete="off" />
             </div>
             <div class="drawer-footer-actions">
               <button type="button" class="btn btn-primary btn-sm" id="publishGithubBtn">Publish Live (All Devices)</button>

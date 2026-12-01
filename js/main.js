@@ -1308,8 +1308,40 @@
     return { ext, base64: match[2] };
   }
 
-  async function putGitHubFile(token, filePath, base64Content, commitMessage) {
-    const apiBase = `https://api.github.com/repos/AditiBhalme/My-Portfolio/contents/${filePath}`;
+  async function checkGitHubAccess(token, repo, branch) {
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/vnd.github+json'
+    };
+
+    const userRes = await fetch('https://api.github.com/user', { headers });
+    if (!userRes.ok) {
+      throw new Error('Invalid or expired GitHub token. Please generate a new token.');
+    }
+    const userData = await userRes.json();
+
+    const repoRes = await fetch(`https://api.github.com/repos/${repo}`, { headers });
+    if (!repoRes.ok) {
+      throw new Error(
+        `Token (@${userData.login}) cannot access ${repo}. Ensure you are logged in as the repo owner and granted access.`
+      );
+    }
+    const repoData = await repoRes.json();
+    if (repoData.permissions && repoData.permissions.push === false) {
+      throw new Error(
+        `Token belongs to @${userData.login}, which only has read access to ${repo}. Create a Classic token with "repo" scope (or Fine-grained token with Contents: Read & write) as @AditiBhalme.`
+      );
+    }
+
+    const branchRes = await fetch(`https://api.github.com/repos/${repo}/branches/${encodeURIComponent(branch)}`, { headers });
+    if (!branchRes.ok) {
+      throw new Error(`Branch "${branch}" not found in ${repo}.`);
+    }
+    return userData.login;
+  }
+
+  async function putGitHubFile(token, repo, branch, filePath, base64Content, commitMessage) {
+    const apiBase = `https://api.github.com/repos/${repo}/contents/${filePath}`;
     const headers = {
       Authorization: `Bearer ${token}`,
       Accept: 'application/vnd.github+json',
@@ -1317,7 +1349,7 @@
     };
 
     let sha;
-    const getRes = await fetch(`${apiBase}?ref=main`, { headers });
+    const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}`, { headers });
     if (getRes.ok) {
       const existing = await getRes.json();
       sha = existing.sha;
@@ -1332,7 +1364,7 @@
       body: JSON.stringify({
         message: commitMessage,
         content: base64Content,
-        branch: 'main',
+        branch,
         ...(sha ? { sha } : {})
       })
     });
@@ -1344,22 +1376,30 @@
   }
 
   const GH_TOKEN_STORAGE_KEY = 'aditi_portfolio_gh_token';
+  const GH_REPO_STORAGE_KEY = 'aditi_portfolio_gh_repo';
+  const GH_BRANCH_STORAGE_KEY = 'aditi_portfolio_gh_branch';
+  const ghRepoInput = document.getElementById('ghRepoInput');
+  const ghBranchInput = document.getElementById('ghBranchInput');
   const ghTokenInput = document.getElementById('ghTokenInput');
   const publishGithubBtn = document.getElementById('publishGithubBtn');
   const publishStatus = document.getElementById('publishStatus');
 
-  if (ghTokenInput) {
-    try {
-      const savedToken = localStorage.getItem(GH_TOKEN_STORAGE_KEY);
-      if (savedToken) ghTokenInput.value = savedToken;
-    } catch (_) {
-      // Ignore storage failures
-    }
+  try {
+    const savedToken = localStorage.getItem(GH_TOKEN_STORAGE_KEY);
+    const savedRepo = localStorage.getItem(GH_REPO_STORAGE_KEY);
+    const savedBranch = localStorage.getItem(GH_BRANCH_STORAGE_KEY);
+    if (ghTokenInput && savedToken) ghTokenInput.value = savedToken;
+    if (ghRepoInput && savedRepo) ghRepoInput.value = savedRepo;
+    if (ghBranchInput && savedBranch) ghBranchInput.value = savedBranch;
+  } catch (_) {
+    // Ignore storage failures
   }
 
   if (publishGithubBtn) {
     publishGithubBtn.addEventListener('click', async () => {
       const token = (ghTokenInput?.value || '').trim();
+      const repo = (ghRepoInput?.value || 'AditiBhalme/My-Portfolio').trim();
+      const branch = (ghBranchInput?.value || 'main').trim();
       if (!token) {
         if (publishStatus) publishStatus.textContent = 'Please enter your GitHub Personal Access Token first.';
         showToast('GitHub token required');
@@ -1368,6 +1408,8 @@
 
       try {
         localStorage.setItem(GH_TOKEN_STORAGE_KEY, token);
+        localStorage.setItem(GH_REPO_STORAGE_KEY, repo);
+        localStorage.setItem(GH_BRANCH_STORAGE_KEY, branch);
       } catch (_) {
         // Ignore storage failures
       }
@@ -1375,17 +1417,18 @@
       publishGithubBtn.disabled = true;
       const originalLabel = publishGithubBtn.textContent;
       publishGithubBtn.textContent = 'Publishing...';
-      if (publishStatus) publishStatus.textContent = 'Uploading changes to GitHub...';
+      if (publishStatus) publishStatus.textContent = 'Verifying GitHub token and repository access...';
 
       try {
+        const ghUser = await checkGitHubAccess(token, repo, branch);
         const publishData = JSON.parse(JSON.stringify(resumeData));
         const cacheBust = Date.now();
 
         const profileImg = parseDataImageUrl(publishData.photoUrl);
         if (profileImg) {
           const profilePath = `assets/profile.${profileImg.ext}`;
-          if (publishStatus) publishStatus.textContent = `Uploading ${profilePath}...`;
-          await putGitHubFile(token, profilePath, profileImg.base64, 'Update profile photo from Live Editor');
+          if (publishStatus) publishStatus.textContent = `Uploading ${profilePath} as @${ghUser}...`;
+          await putGitHubFile(token, repo, branch, profilePath, profileImg.base64, 'Update profile photo from Live Editor');
           publishData.photoUrl = `${profilePath}?v=${cacheBust}`;
         }
 
@@ -1395,7 +1438,7 @@
             if (projImg) {
               const projPath = `assets/projects/project-${i + 1}.${projImg.ext}`;
               if (publishStatus) publishStatus.textContent = `Uploading ${projPath}...`;
-              await putGitHubFile(token, projPath, projImg.base64, `Update project ${i + 1} preview image`);
+              await putGitHubFile(token, repo, branch, projPath, projImg.base64, `Update project ${i + 1} preview image`);
               publishData.projects[i].imageUrl = `${projPath}?v=${cacheBust}`;
             }
           }
@@ -1405,6 +1448,8 @@
         const storeJs = buildResumeStoreJs(publishData);
         await putGitHubFile(
           token,
+          repo,
+          branch,
           'js/resume-store.js',
           encodeUtf8Base64(storeJs),
           'Publish portfolio updates from Live Editor'
@@ -1416,12 +1461,12 @@
         renderPortfolio(resumeData);
         if (publishStatus) {
           publishStatus.textContent =
-            'Published! GitHub Pages is rebuilding — all devices will see your changes in ~30–60 seconds.';
+            `Published to ${repo} (${branch})! GitHub Pages is rebuilding — all devices will see your changes in ~30–60 seconds.`;
         }
         showToast('Published live to all devices!');
       } catch (err) {
         if (publishStatus) {
-          publishStatus.textContent = `Publish failed: ${err.message}. Ensure your token has Contents (Read & Write) permission on AditiBhalme/My-Portfolio.`;
+          publishStatus.textContent = `Publish failed: ${err.message}`;
         }
         showToast('Publish failed');
       } finally {
