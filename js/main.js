@@ -1382,7 +1382,21 @@
   const ghBranchInput = document.getElementById('ghBranchInput');
   const ghTokenInput = document.getElementById('ghTokenInput');
   const publishGithubBtn = document.getElementById('publishGithubBtn');
+  const clearGhTokenBtn = document.getElementById('clearGhTokenBtn');
   const publishStatus = document.getElementById('publishStatus');
+
+  if (clearGhTokenBtn) {
+    clearGhTokenBtn.addEventListener('click', () => {
+      if (ghTokenInput) ghTokenInput.value = '';
+      try {
+        localStorage.removeItem(GH_TOKEN_STORAGE_KEY);
+      } catch (_) {
+        // Ignore storage failures
+      }
+      if (publishStatus) publishStatus.textContent = 'Token cleared. Paste a Classic token (ghp_...) from @AditiBhalme.';
+      showToast('Token cleared');
+    });
+  }
 
   try {
     const savedToken = localStorage.getItem(GH_TOKEN_STORAGE_KEY);
@@ -1466,7 +1480,10 @@
         showToast('Published live to all devices!');
       } catch (err) {
         if (publishStatus) {
-          publishStatus.textContent = `Publish failed: ${err.message}`;
+          const isPatPerm = /resource not accessible by personal access token/i.test(err.message || '');
+          publishStatus.textContent = isPatPerm
+            ? 'Publish failed: That token lacks write access. Click "Clear Token", create a Classic token (ghp_...) at github.com/settings/tokens/new as @AditiBhalme with "repo" checked, and paste it.'
+            : `Publish failed: ${err.message}`;
         }
         showToast('Publish failed');
       } finally {
