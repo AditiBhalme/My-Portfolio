@@ -561,7 +561,6 @@
         <button type="button" class="drawer-tab" data-tab="projects">Projects</button>
         <button type="button" class="drawer-tab" data-tab="education">Education</button>
         <button type="button" class="drawer-tab" data-tab="skills">Skills &amp; Certs</button>
-        <button type="button" class="drawer-tab" data-tab="sync">Export / Import</button>
       </div>
 
       <div class="drawer-body">
@@ -634,7 +633,6 @@
                 <label for="edPhotoFile" class="btn btn-ghost btn-sm" style="cursor:pointer;">Upload Photo</label>
                 <input type="file" id="edPhotoFile" accept="image/*" class="sr-only" />
                 <button type="button" class="btn btn-ghost btn-sm" id="resetPhotoBtn">Reset Photo</button>
-                <button type="button" class="btn btn-secondary btn-sm" id="goToPublishBtn">Publish to All Devices</button>
               </div>
             </div>
           </div>
@@ -677,50 +675,6 @@
 
           <div id="certEditorList"></div>
           <button type="button" class="btn-add-item" id="addCertBtn">+ Add Certification</button>
-        </div>
-
-        <!-- Tab 6: Export / Import & Live Publish -->
-        <div class="drawer-panel" data-panel="sync">
-          <div class="editor-fieldset">
-            <div class="editor-fieldset-title">Publish Live to All Devices (GitHub Sync)</div>
-            <p class="pillar-desc">
-              Publish your profile photo and resume edits from any device directly to
-              <code>AditiBhalme/My-Portfolio</code> so everyone visiting your link sees them.
-              Your token stays saved only in this browser.
-            </p>
-            <div class="form-row">
-              <div class="form-group">
-                <label for="ghRepoInput" class="form-label">GitHub Repository (owner/repo)</label>
-                <input type="text" id="ghRepoInput" class="form-control" value="AditiBhalme/My-Portfolio" placeholder="AditiBhalme/My-Portfolio" />
-              </div>
-              <div class="form-group">
-                <label for="ghBranchInput" class="form-label">Branch</label>
-                <input type="text" id="ghBranchInput" class="form-control" value="main" placeholder="main" />
-              </div>
-            </div>
-            <div class="form-group">
-              <label for="ghTokenInput" class="form-label">GitHub Personal Access Token (logged in as AditiBhalme)</label>
-              <input type="password" id="ghTokenInput" class="form-control" placeholder="ghp_... (Classic with repo scope) or github_pat_..." autocomplete="off" />
-            </div>
-            <div class="drawer-footer-actions">
-              <button type="button" class="btn btn-primary btn-sm" id="publishGithubBtn">Publish Live (All Devices)</button>
-            </div>
-            <p class="pillar-desc" id="publishStatus" style="margin-top: 8px;"></p>
-          </div>
-
-          <div class="editor-fieldset">
-            <div class="editor-fieldset-title">Manual Export / Backup</div>
-            <p class="pillar-desc">
-              Edits save automatically in your browser. You can also download
-              <code>resume-store.js</code> or export/import a JSON backup.
-            </p>
-            <div class="drawer-footer-actions">
-              <button type="button" class="btn btn-secondary btn-sm" id="exportStoreJsBtn">Download resume-store.js</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="exportJsonBtn">Export JSON</button>
-              <label for="importJsonFile" class="btn btn-ghost btn-sm" style="cursor:pointer;">Import JSON</label>
-              <input type="file" id="importJsonFile" accept="application/json,.json" class="sr-only" />
-            </div>
-          </div>
         </div>
       </div>
 
