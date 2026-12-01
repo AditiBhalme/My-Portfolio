@@ -170,12 +170,31 @@
     ]
   };
 
+  const CODE_HASH_KEY = `${STORAGE_KEY}_code_hash`;
+
+  function computeDefaultHash() {
+    const str = JSON.stringify(DEFAULT_RESUME);
+    let hash = 2166136261;
+    for (let i = 0; i < str.length; i += 1) {
+      hash ^= str.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    return (hash >>> 0).toString(36);
+  }
+
   function cloneDefault() {
     return JSON.parse(JSON.stringify(DEFAULT_RESUME));
   }
 
   function loadResume() {
     try {
+      const currentHash = computeDefaultHash();
+      const savedHash = localStorage.getItem(CODE_HASH_KEY);
+      if (savedHash !== currentHash) {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.setItem(CODE_HASH_KEY, currentHash);
+        return cloneDefault();
+      }
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return cloneDefault();
       const parsed = JSON.parse(raw);
@@ -194,6 +213,7 @@
 
   function saveResume(data) {
     try {
+      localStorage.setItem(CODE_HASH_KEY, computeDefaultHash());
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       return true;
     } catch (_) {
@@ -204,6 +224,7 @@
   function resetResume() {
     try {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.setItem(CODE_HASH_KEY, computeDefaultHash());
     } catch (_) {
       // Ignore storage failures
     }
