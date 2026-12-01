@@ -17,7 +17,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="css/styles.css?v=14" />
+  <link rel="stylesheet" href="css/styles.css?v=15" />
 </head>
 <body>
   <!-- =======================================================================
@@ -627,22 +627,16 @@
             </div>
 
             <div class="form-group">
-              <label for="edPhotoUrl" class="form-label">Profile Photo (Upload Image or Paste URL)</label>
-              <input type="text" id="edPhotoUrl" class="form-control" placeholder="assets/avatar-placeholder.svg" />
+              <label for="edPhotoUrl" class="form-label">Profile Photo (Paste Direct Image URL or Upload)</label>
+              <input type="text" id="edPhotoUrl" class="form-control" placeholder="https://i.postimg.cc/.../photo.jpg or assets/avatar-placeholder.svg" />
               <div class="photo-upload-row">
                 <label for="edPhotoFile" class="btn btn-ghost btn-sm" style="cursor:pointer;">Upload Photo</label>
                 <input type="file" id="edPhotoFile" accept="image/*" class="sr-only" />
                 <button type="button" class="btn btn-ghost btn-sm" id="resetPhotoBtn">Reset Photo</button>
               </div>
-            </div>
-            <div class="form-group" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
-              <label for="ghTokenInput" class="form-label">Publish to All Devices (Classic GitHub Token from @AditiBhalme)</label>
-              <input type="password" id="ghTokenInput" class="form-control" placeholder="ghp_... (Classic token with repo scope)" autocomplete="off" />
-              <div class="photo-upload-row" style="margin-top: 8px;">
-                <button type="button" class="btn btn-primary btn-sm" id="publishGithubBtn">Save &amp; Publish Live (All Devices)</button>
-                <button type="button" class="btn btn-ghost btn-sm" id="clearGhTokenBtn">Clear Token</button>
-              </div>
-              <p class="pillar-desc" id="publishStatus" style="margin-top: 6px;"></p>
+              <p class="pillar-desc" style="margin-top: 6px;">
+                Tip: Upload your photo on Postimages or Imgur and paste the direct image link (<code>https://...jpg</code>) above.
+              </p>
             </div>
           </div>
         </div>
@@ -699,7 +693,7 @@
 
   <div class="live-toast" id="liveToast" role="status" aria-live="polite"></div>
 
-  <script src="js/resume-store.js?v=14"></script>
-  <script src="js/main.js?v=14"></script>
+  <script src="js/resume-store.js?v=15"></script>
+  <script src="js/main.js?v=15"></script>
 </body>
 </html>
