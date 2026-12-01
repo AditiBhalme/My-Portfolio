@@ -28,7 +28,7 @@
     coreStackLabel: 'React · Node · MongoDB',
     interestLabel: 'AI & Scalable Apps',
     profileId: 'B.TECH IT · 2027',
-    photoUrl: 'assets/avatar-placeholder.svg',
+    photoUrl: 'https://i.postimg.cc/6qFH28s8/Screenshot-2026-11-30-213229.png',
     email: 'bhalmeaditi@gmail.com',
     phone: '+91-7385209305',
     linkedin: 'https://www.linkedin.com/in/aditi-bhalme-194739305/',
