@@ -868,7 +868,7 @@
   }
   if (resetPhotoBtn) {
     resetPhotoBtn.addEventListener('click', () => {
-      resumeData.photoUrl = 'assets/avatar-placeholder.svg';
+      resumeData.photoUrl = 'assets/profile.jpg';
       const urlInput = document.getElementById('edPhotoUrl');
       if (urlInput) urlInput.value = resumeData.photoUrl;
       commitAndRender();
