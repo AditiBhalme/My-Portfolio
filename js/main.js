@@ -767,13 +767,23 @@
   const drawerTabs = Array.from(document.querySelectorAll('.drawer-tab'));
   const drawerPanels = Array.from(document.querySelectorAll('.drawer-panel'));
 
+  function switchDrawerTab(target) {
+    drawerTabs.forEach((t) => t.classList.toggle('active', t.dataset.tab === target));
+    drawerPanels.forEach((p) => p.classList.toggle('active', p.dataset.panel === target));
+  }
+
   drawerTabs.forEach((tab) => {
     tab.addEventListener('click', () => {
-      const target = tab.dataset.tab;
-      drawerTabs.forEach((t) => t.classList.toggle('active', t === tab));
-      drawerPanels.forEach((p) => p.classList.toggle('active', p.dataset.panel === target));
+      switchDrawerTab(tab.dataset.tab);
     });
   });
+
+  const goToPublishBtn = document.getElementById('goToPublishBtn');
+  if (goToPublishBtn) {
+    goToPublishBtn.addEventListener('click', () => {
+      switchDrawerTab('sync');
+    });
+  }
 
   // Basic field bindings
   const basicFieldMap = [
@@ -1277,10 +1287,154 @@
     });
   }
 
+  function buildResumeStoreJs(data) {
+    return `(() => {\n  'use strict';\n  const STORAGE_KEY = 'aditi_portfolio_resume_v6';\n  const CODE_HASH_KEY = \`\${STORAGE_KEY}_code_hash\`;\n  const DEFAULT_RESUME = ${JSON.stringify(data, null, 2)};\n  function computeDefaultHash() {\n    const str = JSON.stringify(DEFAULT_RESUME);\n    let hash = 2166136261;\n    for (let i = 0; i < str.length; i += 1) {\n      hash ^= str.charCodeAt(i);\n      hash = Math.imul(hash, 16777619);\n    }\n    return (hash >>> 0).toString(36);\n  }\n  function cloneDefault() { return JSON.parse(JSON.stringify(DEFAULT_RESUME)); }\n  function loadResume() {\n    try {\n      const currentHash = computeDefaultHash();\n      const savedHash = localStorage.getItem(CODE_HASH_KEY);\n      if (savedHash !== currentHash) {\n        localStorage.removeItem(STORAGE_KEY);\n        localStorage.setItem(CODE_HASH_KEY, currentHash);\n        return cloneDefault();\n      }\n      const raw = localStorage.getItem(STORAGE_KEY);\n      if (!raw) return cloneDefault();\n      const parsed = JSON.parse(raw);\n      return { ...cloneDefault(), ...parsed, skills: { ...cloneDefault().skills, ...(parsed.skills || {}) } };\n    } catch (_) { return cloneDefault(); }\n  }\n  function saveResume(data) {\n    try {\n      localStorage.setItem(CODE_HASH_KEY, computeDefaultHash());\n      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));\n      return true;\n    } catch (_) { return false; }\n  }\n  function resetResume() {\n    try {\n      localStorage.removeItem(STORAGE_KEY);\n      localStorage.setItem(CODE_HASH_KEY, computeDefaultHash());\n    } catch (_) {}\n    return cloneDefault();\n  }\n  window.ResumeStore = { DEFAULT_RESUME, loadResume, saveResume, resetResume, cloneDefault };\n})();\n`;
+  }
+
+  function encodeUtf8Base64(text) {
+    const bytes = new TextEncoder().encode(text);
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 1) {
+      binary += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binary);
+  }
+
+  function parseDataImageUrl(dataUrl) {
+    const match = /^data:image\/([a-zA-Z0-9+.-]+);base64,(.+)$/.exec(dataUrl || '');
+    if (!match) return null;
+    const rawExt = match[1].toLowerCase();
+    const ext = rawExt === 'jpeg' ? 'jpg' : rawExt === 'svg+xml' ? 'svg' : rawExt;
+    return { ext, base64: match[2] };
+  }
+
+  async function putGitHubFile(token, filePath, base64Content, commitMessage) {
+    const apiBase = `https://api.github.com/repos/AditiBhalme/My-Portfolio/contents/${filePath}`;
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    };
+
+    let sha;
+    const getRes = await fetch(`${apiBase}?ref=main`, { headers });
+    if (getRes.ok) {
+      const existing = await getRes.json();
+      sha = existing.sha;
+    } else if (getRes.status !== 404) {
+      const err = await getRes.json().catch(() => ({}));
+      throw new Error(err.message || `GitHub read failed (${getRes.status})`);
+    }
+
+    const putRes = await fetch(apiBase, {
+      method: 'PUT',
+      headers,
+      body: JSON.stringify({
+        message: commitMessage,
+        content: base64Content,
+        branch: 'main',
+        ...(sha ? { sha } : {})
+      })
+    });
+    if (!putRes.ok) {
+      const err = await putRes.json().catch(() => ({}));
+      throw new Error(err.message || `GitHub update failed (${putRes.status})`);
+    }
+    return putRes.json();
+  }
+
+  const GH_TOKEN_STORAGE_KEY = 'aditi_portfolio_gh_token';
+  const ghTokenInput = document.getElementById('ghTokenInput');
+  const publishGithubBtn = document.getElementById('publishGithubBtn');
+  const publishStatus = document.getElementById('publishStatus');
+
+  if (ghTokenInput) {
+    try {
+      const savedToken = localStorage.getItem(GH_TOKEN_STORAGE_KEY);
+      if (savedToken) ghTokenInput.value = savedToken;
+    } catch (_) {
+      // Ignore storage failures
+    }
+  }
+
+  if (publishGithubBtn) {
+    publishGithubBtn.addEventListener('click', async () => {
+      const token = (ghTokenInput?.value || '').trim();
+      if (!token) {
+        if (publishStatus) publishStatus.textContent = 'Please enter your GitHub Personal Access Token first.';
+        showToast('GitHub token required');
+        return;
+      }
+
+      try {
+        localStorage.setItem(GH_TOKEN_STORAGE_KEY, token);
+      } catch (_) {
+        // Ignore storage failures
+      }
+
+      publishGithubBtn.disabled = true;
+      const originalLabel = publishGithubBtn.textContent;
+      publishGithubBtn.textContent = 'Publishing...';
+      if (publishStatus) publishStatus.textContent = 'Uploading changes to GitHub...';
+
+      try {
+        const publishData = JSON.parse(JSON.stringify(resumeData));
+        const cacheBust = Date.now();
+
+        const profileImg = parseDataImageUrl(publishData.photoUrl);
+        if (profileImg) {
+          const profilePath = `assets/profile.${profileImg.ext}`;
+          if (publishStatus) publishStatus.textContent = `Uploading ${profilePath}...`;
+          await putGitHubFile(token, profilePath, profileImg.base64, 'Update profile photo from Live Editor');
+          publishData.photoUrl = `${profilePath}?v=${cacheBust}`;
+        }
+
+        if (Array.isArray(publishData.projects)) {
+          for (let i = 0; i < publishData.projects.length; i += 1) {
+            const projImg = parseDataImageUrl(publishData.projects[i].imageUrl);
+            if (projImg) {
+              const projPath = `assets/projects/project-${i + 1}.${projImg.ext}`;
+              if (publishStatus) publishStatus.textContent = `Uploading ${projPath}...`;
+              await putGitHubFile(token, projPath, projImg.base64, `Update project ${i + 1} preview image`);
+              publishData.projects[i].imageUrl = `${projPath}?v=${cacheBust}`;
+            }
+          }
+        }
+
+        if (publishStatus) publishStatus.textContent = 'Publishing resume data...';
+        const storeJs = buildResumeStoreJs(publishData);
+        await putGitHubFile(
+          token,
+          'js/resume-store.js',
+          encodeUtf8Base64(storeJs),
+          'Publish portfolio updates from Live Editor'
+        );
+
+        resumeData = publishData;
+        store.saveResume(resumeData);
+        populateEditorFields();
+        renderPortfolio(resumeData);
+        if (publishStatus) {
+          publishStatus.textContent =
+            'Published! GitHub Pages is rebuilding — all devices will see your changes in ~30–60 seconds.';
+        }
+        showToast('Published live to all devices!');
+      } catch (err) {
+        if (publishStatus) {
+          publishStatus.textContent = `Publish failed: ${err.message}. Ensure your token has Contents (Read & Write) permission on AditiBhalme/My-Portfolio.`;
+        }
+        showToast('Publish failed');
+      } finally {
+        publishGithubBtn.disabled = false;
+        publishGithubBtn.textContent = originalLabel;
+      }
+    });
+  }
+
   const exportStoreJsBtn = document.getElementById('exportStoreJsBtn');
   if (exportStoreJsBtn) {
     exportStoreJsBtn.addEventListener('click', () => {
-      const content = `(() => {\n  'use strict';\n  const STORAGE_KEY = 'aditi_portfolio_resume_v6';\n  const DEFAULT_RESUME = ${JSON.stringify(resumeData, null, 2)};\n  function cloneDefault() { return JSON.parse(JSON.stringify(DEFAULT_RESUME)); }\n  function loadResume() {\n    try {\n      const raw = localStorage.getItem(STORAGE_KEY);\n      if (!raw) return cloneDefault();\n      const parsed = JSON.parse(raw);\n      return { ...cloneDefault(), ...parsed, skills: { ...cloneDefault().skills, ...(parsed.skills || {}) } };\n    } catch (_) { return cloneDefault(); }\n  }\n  function saveResume(data) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); return true; } catch (_) { return false; } }\n  function resetResume() { try { localStorage.removeItem(STORAGE_KEY); } catch (_) {} return cloneDefault(); }\n  window.ResumeStore = { DEFAULT_RESUME, loadResume, saveResume, resetResume, cloneDefault };\n})();\n`;
+      const content = buildResumeStoreJs(resumeData);
       triggerDownload('resume-store.js', content, 'application/javascript');
       showToast('Downloaded updated js/resume-store.js');
     });
