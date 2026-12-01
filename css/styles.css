@@ -1648,28 +1648,61 @@ textarea.form-control {
   .mobile-menu-btn {
     display: inline-flex;
   }
-
-  .btn-nav-cta {
-    display: none;
-  }
 }
 
 @media (max-width: 560px) {
+  .nav-actions {
+    gap: 6px;
+  }
+
+  .theme-toggle {
+    padding: 0 10px;
+  }
+
+  .btn-nav-cta {
+    padding: 0 10px;
+    font-size: 0.8rem;
+  }
+
+  .edit-btn-suffix,
+  .theme-label {
+    display: none;
+  }
+
   .hero {
-    padding: 44px 0 56px;
+    padding: 36px 0 48px;
   }
 
   .section {
     padding: 58px 0;
   }
 
-  .hero-metrics,
+  .hero-metrics {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .metric-card {
+    padding: 12px 10px;
+  }
+
+  .metric-value {
+    font-size: 1.05rem;
+  }
+
+  .metric-label {
+    font-size: 0.7rem;
+  }
+
   .form-row {
     grid-template-columns: 1fr;
   }
 
-  .theme-label {
-    display: none;
+  .drawer-header,
+  .drawer-tabs,
+  .drawer-body {
+    padding-left: 16px;
+    padding-right: 16px;
   }
 }
 
